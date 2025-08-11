@@ -139,11 +139,15 @@
                     >
                       <div>
                         <span class="facets__summary-label">
-                          {{- filter.label | escape }}
+                          {%- assign total_count = 0 -%}
+                          {%- for value in filter.values -%}
+                            {%- assign total_count = total_count | plus: value.count -%}
+                          {%- endfor -%}
+                          {{- filter.label | escape }} ({{ total_count }})
                           {%- if filter_type == 'vertical' -%}
-                            <span class="facets__selected{% if filter.active_values.size == 0 %} hidden{% endif %}">
+                            {% comment %} <span class="facets__selected{% if filter.active_values.size == 0 %} hidden{% endif %}">
                               ({{ filter.active_values.size }})</span
-                            >
+                            > {% endcomment %}
                           {%- endif -%}
                         </span>
                         {%- if filter_type == 'vertical' and filter.operator == 'AND' -%}
@@ -935,3 +939,23 @@
     </facet-filters-form>
   {%- endif -%}
 </div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const params = new URLSearchParams(window.location.search);
+    const selectedCategories = params.getAll('filter.m.custom.category');
+
+    const colorFilter = document.querySelector('[data-filter="jewelry_color"]');
+    const materialFilter = document.querySelector('[data-filter="jewelry_material"]');
+
+    // Always hide them first
+    if (colorFilter) colorFilter.style.display = 'none';
+    if (materialFilter) materialFilter.style.display = 'none';
+
+    // Show only if category = Jewel
+    if (selectedCategories.includes('Jewel')) {
+      if (colorFilter) colorFilter.style.display = '';
+      if (materialFilter) materialFilter.style.display = '';
+    }
+  });
+</script>
